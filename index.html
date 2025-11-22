@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Aviator Demo Game (Coins Only)</title>
+<style>
+    body {
+        background: #0c0f19;
+        color: white;
+        font-family: Arial, sans-serif;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        margin: 0;
+    }
+
+    .game-box {
+        width: 360px;
+        padding: 20px;
+        background: #141a2b;
+        border-radius: 14px;
+        box-shadow: 0 0 20px rgba(0,0,0,0.5);
+    }
+
+    .title {
+        text-align: center;
+        font-size: 22px;
+        margin-bottom: 10px;
+    }
+
+    .balance {
+        font-size: 16px;
+        margin-bottom: 10px;
+        text-align: center;
+    }
+
+    #plane {
+        font-size: 40px;
+        text-align: center;
+        margin-top: 20px;
+    }
+
+    #multiplier {
+        text-align: center;
+        font-size: 36px;
+        margin-top: 10px;
+    }
+
+    .btn {
+        width: 100%;
+        padding: 12px;
+        margin-top: 10px;
+        font-size: 18px;
+        border-radius: 10px;
+        border: none;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+    .start { background: #12e07b; }
+    .cashout { background: #ff9800; }
+
+    input {
+        width: 100%;
+        padding: 10px;
+        margin-top: 10px;
+        border-radius: 8px;
+        border: none;
+        outline: none;
+        font-size: 16px;
+    }
+
+    .status {
+        text-align: center;
+        margin-top: 10px;
+        font-size: 14px;
+        color: #ffd95a;
+    }
+
+</style>
+</head>
+<body>
+
+<div class="game-box">
+    <div class="title">Aviator Demo Game</div>
+    <div class="balance">Balance: <span id="balance">1000</span> coins</div>
+
+    <div id="plane">🛩️</div>
+    <div id="multiplier">1.00x</div>
+
+    <input type="number" id="bet" placeholder="Enter Bet Amount">
+
+    <button class="btn start" id="startBtn">Start</button>
+    <button class="btn cashout" id="cashoutBtn" disabled>Cash Out</button>
+
+    <div class="status" id="status"></div>
+</div>
+
+<script>
+let balance = 1000;
+let multiplier = 1.00;
+let crashPoint = 0;
+let interval;
+let betting = false;
+
+const balanceEl = document.getElementById("balance");
+const multiplierEl = document.getElementById("multiplier");
+const statusEl = document.getElementById("status");
+const planeEl = document.getElementById("plane");
+
+document.getElementById("startBtn").onclick = () => {
+    let betAmount = Number(document.getElementById("bet").value);
+
+    if (betAmount <= 0 || betAmount > balance) {
+        statusEl.innerHTML = "Invalid Bet Amount!";
+        return;
+    }
+
+    balance -= betAmount;
+    balanceEl.innerHTML = balance;
+
+    multiplier = 1.00;
+    crashPoint = (1 + Math.random() * 15).toFixed(2);
+
+    document.getElementById("startBtn").disabled = true;
+    document.getElementById("cashoutBtn").disabled = false;
+
+    statusEl.innerHTML = "Round Started!";
+    betting = true;
+
+    interval = setInterval(() => {
+        multiplier += 0.05;
+        multiplierEl.innerHTML = multiplier.toFixed(2) + "x";
+
+        if (multiplier >= crashPoint) {
+            clearInterval(interval);
+            betting = false;
+            planeEl.innerHTML = "💥";
+            statusEl.innerHTML = "Crashed at " + crashPoint + "x";
+
+            document.getElementById("startBtn").disabled = false;
+            document.getElementById("cashoutBtn").disabled = true;
+        }
+    }, 100);
+};
+
+document.getElementById("cashoutBtn").onclick = () => {
+    if (!betting) return;
+
+    betting = false;
+    clearInterval(interval);
+
+    let betAmount = Number(document.getElementById("bet").value);
+    let win = Math.floor(betAmount * multiplier);
+
+    balance += win;
+    balanceEl.innerHTML = balance;
+
+    statusEl.innerHTML = "You cashed out at " + multiplier.toFixed(2) + "x | Won: " + win + " coins!";
+    planeEl.innerHTML = "✅";
+
+    document.getElementById("startBtn").disabled = false;
+    document.getElementById("cashoutBtn").disabled = true;
+};
+</script>
+
+</body>
+</html>
